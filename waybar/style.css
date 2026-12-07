@@ -276,9 +276,21 @@ label:focus {
     border-radius: 0px;             /* optional */
     padding: 0 4px;
 }
+.modules-center {
+    background-color: transparent;
+    background-image: linear-gradient(to right,
+        transparent,
+        alpha(@bar_bg, 1) 15%,
+        alpha(@bar_bg, 1) 85%,
+        transparent);
+    border: none;
+    padding: 0 50px;   /* room for the fade, so the text stays on the solid part */
+}
 
 window#waybar.empty .modules-center {
     background-color: transparent;
     border-color: transparent;
     box-shadow: none;
+    border-image: none;
+    background-image: none;
 }
