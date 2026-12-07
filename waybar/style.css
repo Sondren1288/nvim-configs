@@ -1,0 +1,284 @@
+/*
+ * Colours mirror the swaybar `colors {}` block in ~/.config/sway/config
+ * and the i3status good/degraded/bad colours in ~/.config/i3status/config.
+ *
+ *   background          #181c27
+ *   statusline          #ada37a
+ *   separator           #b4ae94
+ *   focused_workspace   border #f3dab1  bg #a6a65d  text #f3dab1
+ *   inactive_workspace  border #555555  bg #172539  text #ada37a
+ *   urgent_workspace    border #b4ae94  bg #800009  text #ffffff
+ *   i3status good       #a6a65d
+ *   i3status degraded   #724C7C
+ *   i3status bad        #800009
+ */
+
+@define-color bar_bg        #181c27;
+@define-color statusline    #ada37a;
+@define-color separator     #b4ae94;
+
+@define-color focused_border #f3dab1;
+@define-color focused_bg     #a6a65d;
+@define-color focused_text   #f3dab1;
+
+@define-color inactive_border #555555;
+@define-color inactive_bg     #172539;
+@define-color inactive_text   #ada37a;
+
+@define-color urgent_border #b4ae94;
+@define-color urgent_bg     #800009;
+@define-color urgent_text   #ffffff;
+
+@define-color good     #a6a65d;
+@define-color degraded #724C7C;
+@define-color bad      #800009;
+
+* {
+    /* Same font as sway. Nerd Fonts v3 renamed "TerminessTTF Nerd Font" to
+       "Terminess Nerd Font"; the old name no longer matches anything. */
+    /* font-family: "Terminess Nerd Font", monospace; */
+    font-family: "FiraCode Nerd Font", monospace;
+    font-size: 10pt;
+}
+
+
+window#waybar {
+    background-color: alpha(@bar_bg, 0.9);
+    color: @statusline;
+    border: none;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+tooltip {
+    background-color: @bar_bg;
+    border: 1px solid @separator;
+}
+
+tooltip label {
+    color: @statusline;
+}
+
+button {
+    /* Avoid rounded borders and the default GTK button look */
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+}
+
+/* https://github.com/Alexays/Waybar/wiki/FAQ#the-workspace-buttons-have-a-strange-hover-effect */
+button:hover {
+    background: inherit;
+    box-shadow: none;
+}
+
+/* ---- Workspaces: same look as swaybar's workspace buttons ---- */
+
+#workspaces button {
+    padding: 0 5px;
+    margin: 2px 1px;
+    background-color: @inactive_bg;
+    color: @inactive_text;
+    border: 1px solid @inactive_border;
+}
+
+#workspaces button:hover {
+    background-color: @inactive_bg;
+    border-color: @separator;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    background-color: @focused_bg;
+    color: @focused_text;
+    border-color: @focused_border;
+}
+
+#workspaces button.visible:not(.focused) {
+    background-color: @inactive_bg;
+    color: @focused_text;
+    border-color: @focused_border;
+}
+
+#workspaces button.urgent {
+    background-color: @urgent_bg;
+    color: @urgent_text;
+    border-color: @urgent_border;
+}
+
+#mode {
+    background-color: @urgent_bg;
+    color: @urgent_text;
+    border: 1px solid @urgent_border;
+    margin: 2px 1px;
+}
+
+/* ---- Status modules: plain statusline text, like i3status in swaybar ---- */
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#wireplumber,
+#custom-media,
+#tray,
+#idle_inhibitor,
+#scratchpad,
+#power-profiles-daemon,
+#language,
+#keyboard-state,
+#mpd {
+    padding: 0 8px 0 8px; 
+    background-color: transparent;
+    color: @statusline;
+}
+
+/* Separator lines between the right-hand modules, like swaybar's separator */
+.modules-right > widget:not(:first-child) > * {
+    border-left: 1px solid @separator;
+}
+
+#window {
+    color: @statusline;
+}
+
+#window,
+#workspaces {
+    margin: 0 4px;
+}
+
+/* If workspaces is the leftmost module, omit left margin */
+.modules-left > widget:first-child > #workspaces {
+    margin-left: 0;
+}
+
+/* If workspaces is the rightmost module, omit right margin */
+.modules-right > widget:last-child > #workspaces {
+    margin-right: 0;
+}
+
+/* ---- State colours: i3status good / degraded / bad ---- */
+
+#battery.charging,
+#battery.plugged,
+#battery.full {
+    color: @good;
+}
+
+#battery.warning:not(.charging) {
+    color: @degraded;
+}
+
+@keyframes blink {
+    to {
+        background-color: transparent;
+        color: @bad;
+    }
+}
+
+/* Using steps() instead of linear as a timing function to limit cpu usage */
+#battery.critical:not(.charging) {
+    background-color: @urgent_bg;
+    color: @urgent_text;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+#power-profiles-daemon.performance {
+    color: @bad;
+}
+
+#power-profiles-daemon.balanced {
+    color: @statusline;
+}
+
+#power-profiles-daemon.power-saver {
+    color: @good;
+}
+
+#network.disconnected,
+#mpd.disconnected,
+#wireplumber.muted {
+    color: @bad;
+}
+
+#pulseaudio.muted,
+#mpd.stopped,
+#mpd.paused {
+    color: @degraded;
+}
+
+#temperature.critical {
+    color: @bad;
+}
+
+#idle_inhibitor.activated {
+    color: @good;
+}
+
+label:focus {
+    background-color: transparent;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @urgent_bg;
+}
+
+#keyboard-state > label {
+    padding: 0 5px;
+}
+
+#keyboard-state > label.locked {
+    color: @good;
+}
+
+#scratchpad.empty {
+    background-color: transparent;
+}
+
+#privacy {
+    padding: 0;
+}
+
+#privacy-item {
+    padding: 0 5px;
+    color: @urgent_text;
+}
+
+#privacy-item.screenshare,
+#privacy-item.audio-in,
+#privacy-item.location {
+    background-color: @urgent_bg;
+}
+
+#privacy-item.audio-out {
+    background-color: @inactive_bg;
+}
+
+.modules-center {
+    background-color: @bar_bg;
+    border: 1px solid @inactive_border;   /* optional */
+    border-radius: 0px;             /* optional */
+    padding: 0 4px;
+}
+
+window#waybar.empty .modules-center {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}

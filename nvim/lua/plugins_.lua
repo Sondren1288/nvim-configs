@@ -4,11 +4,15 @@ return require('lazy').setup({
   'mrcjkb/haskell-tools.nvim',
   'OmniSharp/omnisharp-vim',
   {
-    'nvim-treesitter/nvim-treesitter',
-    run = ':TSUpdate',
-    branch = 'master',
-    disable = { "markdown", "markdown_inline" },
+    "romus204/tree-sitter-manager.nvim",
+    dependencies = {}, -- tree-sitter CLI must be installed system-wide
+    config = function()
+      require("tree-sitter-manager").setup({
+        auto_install = true
+      })
+    end,
   },
+  
   -- Statusline
   --use 'tamton-aquib/staline.nvim'
   {
